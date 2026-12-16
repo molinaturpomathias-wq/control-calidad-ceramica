@@ -1,0 +1,6 @@
+{
+ "name":"taller/ceramica",
+ "description":"Actividad 04 - Caso 07",
+ "type":"project",
+ "require":{"php":">=8.2","ext-pdo_mysql":"*","ext-mysqli":"*"}
+}
