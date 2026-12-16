@@ -1,67 +1,132 @@
 # Arcilla · Control de calidad de lotes de cerámica
 
-**Mathias Miguel Molina Turpo** · IESTP Benjamín Franklin · Taller de Programación Web · Actividad 04 · Caso 07
+**Mathias Miguel Molina Turpo**  
+IESTP Benjamín Franklin · Taller de Programación Web  
+Actividad 04 · Caso 07
 
-## 1. Instalar en Laragon
+## 1. ¿Cómo se evalúa un lote?
 
-1. Extrae el ZIP. Si ya usaste Caso07 para inventario, conserva esa carpeta. Copia el contenido del proyecto de cerámica en una carpeta nueva llamada **Ceramica07** dentro de la carpeta www de Laragon. Debes ver public, src, vistas y sql directamente dentro de Ceramica07.
-2. Abre Laragon y pulsa **Iniciar todo**. Usa PHP 8.2 o posterior, extensiones pdo_mysql y mysqli, y MySQL 8.0.16 o posterior. La ejecución de referencia usó PHP 8.4 y MySQL 8.4.
-3. En **Base de datos**, conecta con el servidor local desde HeidiSQL. Abre **Archivo → Cargar archivo SQL** y selecciona sql/01_instalar.sql. Ejecuta el archivo completo con F9. Crea ceramica07, las tablas y el procedimiento resumen. Usa una instalación nueva para evitar conflictos con tablas existentes.
-4. Abre y ejecuta sql/02_datos.sql una sola vez. Actualiza el panel con F5. Deben aparecer dos filas en lotes y cuatro en muestras. Reserva 03_variacion.sql para la demostración.
-5. La configuración de ejemplo usa 127.0.0.1, puerto 3306, usuario root y contraseña vacía para el entorno local. Si tu configuración cambia, copia config/ejemplo.php como config/local.php y modifica la copia. No subas tus claves a Git. No expongas esta instalación de práctica a Internet.
-6. Abre [el panel local](http://localhost/Ceramica07/public/). No necesitas instalar paquetes externos. Si deseas verificar Composer, abre la terminal del proyecto y ejecuta `composer install`. Para servir únicamente public también puedes ejecutar `php -S 127.0.0.1:8080 -t public` y abrir http://127.0.0.1:8080/.
+Arcilla registra el peso de tres piezas de cerámica por ronda. El objetivo es de 500 g por pieza y el rango inicial va de 495 a 505 g, incluidos ambos límites.
 
-## 2. Entender las cuentas
+El lote permanece **en revisión** hasta que la jefatura resuelve la ronda. Si las tres piezas cumplen, el lote queda **liberado** y se cierra la inspección. Si una sola pieza queda fuera del rango, el lote queda **retenido** y la jefatura puede autorizar otra ronda indicando el motivo.
 
-La clave ficticia de todas las cuentas es **Taller07!**. Respeta las mayúsculas y el signo final.
+Por ejemplo, las piezas de 495, 505 y 506 g tienen un peso promedio de 502 g. Con el límite inicial, la última pieza supera el máximo por 1 g y el lote queda retenido.
 
-| Función | Horno Norte | Horno Sur | Qué permite |
+## 2. Instalación en Laragon
+
+El proyecto usa HTML, CSS, PHP 8.2 o posterior y MySQL 8.0.16 o posterior. PHP debe tener habilitadas las extensiones PDO MySQL y MySQLi.
+
+1. Descomprime el proyecto en `C:/laragon/www/Ceramica07`. Comprueba que la carpeta `public` esté directamente dentro de `Ceramica07`.
+2. Inicia Apache y MySQL en Laragon.
+3. Abre la carpeta del proyecto en Visual Studio Code y ejecuta en la terminal de PowerShell:
+
+   ```powershell
+   mysql --default-character-set=utf8mb4 -u root -p
+   ```
+
+4. Introduce la contraseña local de MySQL. Si está vacía, presiona Enter. Cuando aparezca `mysql>`, ejecuta estos archivos una sola vez en una instalación nueva:
+
+   ```sql
+   SOURCE C:/laragon/www/Ceramica07/sql/01_instalar.sql;
+   SOURCE C:/laragon/www/Ceramica07/sql/02_datos.sql;
+   ```
+
+   El primer archivo crea la base `ceramica07`, las tablas y el procedimiento `resumen`. El segundo carga las cuentas de prueba y los lotes L-05 de Horno Norte y L-15 de Horno Sur. Cada lote comienza con dos muestras de 495 y 505 g.
+
+5. Revisa `config/ejemplo.php`. La configuración local usa `127.0.0.1`, puerto `3306`, usuario `root` y contraseña vacía. Si tus datos son distintos, copia el archivo como `config/local.php` y modifica solo la copia. Evita subir tus credenciales a Git.
+6. Abre [Arcilla en el navegador](http://localhost/Ceramica07/public/).
+
+## 3. Cuentas de prueba
+
+Todas las cuentas de práctica usan la contraseña `Taller07!`.
+
+| Función | Cuentas | Permisos |
+|---|---|---|
+| Inspección | `ins_norte` y `ins_sur` | Registrar lotes y muestras en la planta asignada. |
+| Jefatura | `jefe_norte` y `jefe_sur` | Resolver rondas y autorizar reinspecciones en su planta. |
+| Auditoría | `aud_norte` | Consultar y exportar el resumen de Horno Norte. |
+| Auditoría general | `aud_general` | Consultar y exportar el resumen de ambas plantas. |
+
+## 4. Demostración con el lote L-05
+
+En la demostración se evaluaron los mismos pesos en tres rondas. Antes de abrir la tercera, se aumentó el límite superior de 505 a 506 g.
+
+| Ronda | Pesos registrados | Rango permitido | Decisión |
 |---|---|---|---|
-| Inspección | ins_norte | ins_sur | Registrar lotes y muestras |
-| Jefatura | jefe_norte | jefe_sur | Resolver y autorizar reinspección |
-| Auditoría | aud_norte | aud_general abarca ambas plantas | Filtrar por planta y fecha de decisión, descargar CSV |
+| 1 | 495, 505 y 506 g | 495 a 505 g | Retenido |
+| 2 | 495, 505 y 506 g | 495 a 505 g | Retenido |
+| 3 | 495, 505 y 506 g | 495 a 506 g | Liberado |
 
-## 3. Hacer la demostración sin perder el ejemplo inicial
+### Cómo repetir la demostración desde los datos iniciales
 
-1. Entra con ins_norte, abre L-05 y comprueba los pesos 495 y 505. Selecciona posición **3**, peso **506** y escribe “Excede el límite por 1 g”. Pulsa Guardar muestra.
-2. Sal e ingresa con jefe_norte. Abre L-05. Antes de resolver, explica que la media es (495 + 505 + 506) / 3 = 502 g. La tercera pieza supera 505 g. Pulsa **Resolver ronda**. Verás Retenido y un movimiento con fecha y usuario.
-3. Para probar P01 por separado puedes usar el lote equivalente L-15 con ins_sur, posición 3 y 500 g. Resuelve con jefe_sur. Deberá quedar Liberado. La prueba automática P01 se realiza sobre L-05 restaurado.
-4. Cuando te pidan la variación, selecciona la base ceramica07 en HeidiSQL y ejecuta sql/03_variacion.sql una vez. Se agrega una especificación. **Hazlo antes de abrir otra ronda**. La versión de una ronda se fija cuando nace.
-5. Con jefe_norte abre L-05, escribe el motivo “Nuevo control autorizado” y pulsa Autorizar reinspección. La ronda 2 nace vacía. Resolver ahora devuelve 409. La primera ronda conserva sus pesos.
-6. Con ins_norte registra en la ronda 2 las posiciones 1, 2 y 3 con 495, 505 y 506. Predice el resultado y resuelve con jefe_norte. La ronda 2 se libera porque 506 está incluido. La ronda 1 continúa retenida con máximo 505. Si el docente pide un peso fuera del nuevo intervalo, 507 daría Retenido.
-7. Entra como aud_norte, selecciona Horno Norte y las fechas del día de la prueba. Pulsa Filtrar y luego Descargar CSV. Si seguiste estos pasos, verás 1 liberada y 1 retenida en Norte. El resumen cuenta rondas cerradas, aunque pertenezcan al mismo lote.
+1. Con `ins_norte`, abre L-05 y registra 506 g en la posición 3.
+2. Con `jefe_norte`, pulsa **Resolver ronda**. El lote queda retenido. Escribe el motivo y autoriza una reinspección.
+3. Con `ins_norte`, registra 495, 505 y 506 g en las posiciones 1, 2 y 3 de la segunda ronda. Con `jefe_norte`, resuélvela. El lote vuelve a quedar retenido.
+4. **Antes de autorizar la tercera ronda**, ejecuta una sola vez en MySQL:
 
-## 4. Reproducir las pruebas
+   ```sql
+   USE ceramica07;
+   SOURCE C:/laragon/www/Ceramica07/sql/03_variacion.sql;
+   ```
 
-En VS Code abre la carpeta Ceramica07. En Terminal → Nueva terminal, comprueba que la ruta termina en Ceramica07. Si Windows no reconoce PHP, usa la terminal de Laragon desde esa misma carpeta.
+5. Autoriza la tercera ronda y repite el registro de los mismos pesos. Al resolverla, la pieza de 506 g cumple el nuevo límite y el lote queda liberado.
 
-- `php pruebas/consulta.php` ejecuta MySQLi en modo de solo lectura sobre la instalación local.
-- `php pruebas/probar.php` ejecuta P01 a P07, la variación y RF05. Requiere permisos locales para crear y eliminar su propia base temporal, crear procedimientos y disparadores. No restablece ni modifica los lotes de la web. Cada escenario debe indicar OK.
+Cada ronda conserva la especificación que estaba vigente al abrirla. Por eso las dos primeras decisiones se mantienen en el historial.
 
-Consulta evidencias.md para comparar resultados. Los tres SVG de diagramas se abren en Chrome. Los archivos DOT y Markdown permiten editar sus fuentes.
+## 5. Consulta y exportación del resumen
 
-## 5. Seguir una operación en el código
+Con `aud_norte`, selecciona Horno Norte y elige las fechas de las inspecciones. Pulsa **Aplicar filtros** y luego **Descargar CSV**.
 
-1. En vistas/panel.php ubica el botón Resolver ronda. Envía id, ronda, acción y token por POST.
-2. En public/index.php la sesión identifica al usuario. GET lee y POST modifica. Una petición correcta redirige con 303 para evitar repetir el envío al actualizar.
-3. En src/ServicioCaso.php sigue operar, autorizar y resolverRonda. Se bloquea la ronda, se verifica que siga vigente y se recorre el arreglo de muestras. Un solo incumplimiento establece Retenido.
-4. La decisión, el estado y el historial comparten una transacción. Si falla una escritura, revertir deshace los cambios. En src/ReporteCaso.php dos clases muestran las mismas filas como tabla o CSV.
+En la demostración del 15 de diciembre de 2026, el resumen mostró **una ronda liberada y dos retenidas**. Las tres corresponden al mismo lote. Para repetir la consulta en otra fecha, selecciona el día en que resolviste las rondas.
 
-## 6. Preparar el enlace Git
+## 6. Pruebas y evidencias
 
-El ZIP incluye historial.bundle como copia transportable del historial Git. El archivo conserva los commits citados en evidencias.md. Para mantenerlos al publicar, extrae el ZIP y abre la terminal en la carpeta que contiene historial.bundle. Ejecuta una vez, en una ubicación que no tenga otra carpeta llamada CeramicaGit:
+Desde la carpeta del proyecto, ejecuta los siguientes comandos en PowerShell. Si la terminal muestra `mysql>`, escribe primero `exit;`.
 
-```bash
-git clone historial.bundle CeramicaGit
-cd CeramicaGit
-git log --oneline
+```powershell
+php pruebas/probar.php
+php pruebas/consulta.php
 ```
 
-En GitHub crea un repositorio vacío llamado control-calidad-ceramica sin README inicial. Copia su dirección HTTPS y sustituye URL_COPIADA en la primera línea. Ejecuta estas instrucciones solo cuando quieras publicar tu entrega.
+El primer comando ejecuta las pruebas en una base temporal y restaura los datos entre escenarios. Requiere permisos para crear y eliminar esa base, así como para crear procedimientos y disparadores. El segundo consulta la base local en modo de solo lectura mediante MySQLi.
 
-```bash
-git remote set-url origin URL_COPIADA
-git push -u origin main
+| Prueba | Resultado comprobado |
+|---|---|
+| P01 | Se aceptaron ambos límites y se liberó el lote con 495, 505 y 500 g. |
+| P02 | Se retuvo el lote por una pieza de 506 g, aunque el promedio fue de 502 g. |
+| P03 | Se rechazaron los intentos de repetir la posición 2 y se conservaron los 505 g originales. |
+| P04 | Se impidió resolver la ronda con solo dos muestras. |
+| P05 | La nueva ronda comenzó vacía y conservó las mediciones de la anterior en el historial. |
+| P06 | La jefatura del Sur no pudo resolver L-05. La jefatura del Norte sí pudo hacerlo. |
+| P07 | Al fallar el registro del movimiento, se revirtieron los cambios. El reintento permitió liberar el lote. |
+
+La prueba automática del cambio de límite usa dos rondas. En la demostración web se abrió una ronda adicional con el límite original. Los resultados de ambas ejecuciones se documentan por separado.
+
+Consulta las [evidencias del proyecto](evidencias.md) para revisar las capturas y los resultados.
+
+## 7. Organización del proyecto
+
+| Carpeta | Contenido |
+|---|---|
+| `config/` | Configuración de la conexión a MySQL. |
+| `diagramas/` | Diagramas de casos de uso, secuencia y clases. |
+| `evidencias/` | Capturas y resultados de las pruebas. |
+| `pruebas/` | Pruebas automáticas y consulta de solo lectura. |
+| `public/` | Punto de entrada de la aplicación y estilos. |
+| `sql/` | Esquema, datos iniciales y cambio de especificación. |
+| `src/` | Conexión, validaciones, reglas de evaluación y reportes. |
+| `vistas/` | Pantallas y formularios del sistema. |
+
+## 8. Permisos y registro de decisiones
+
+El controlador identifica la cuenta mediante la sesión de PHP. Antes de modificar un lote, el servicio comprueba en MySQL que la cuenta tenga el rol necesario en la planta correspondiente. Las consultas usan GET y los cambios se envían por POST.
+
+La decisión de la ronda, el estado del lote y el movimiento del historial se guardan en una misma transacción. Si falla alguna escritura, el sistema revierte los cambios y conserva las muestras para volver a intentar la operación.
+
+## 9. Historial de versiones
+
+Git conserva los cambios del proyecto. Si recibiste el ZIP con `historial.bundle`, puedes consultar el historial incluido desde la carpeta del proyecto con estos comandos:
+
+```powershell
+git bundle list-heads historial.bundle
 ```
-
-Si cambiaste código en Ceramica07, pasa los cambios a CeramicaGit y confirma los archivos antes de subir. Repite las pruebas y actualiza las evidencias y el ZIP si corresponde. Entrega el ZIP y el enlace real del repositorio con acceso para el docente.
