@@ -1,4 +1,5 @@
 <?php
+header('Content-Type: text/html; charset=UTF-8');
 ini_set('display_errors','0');
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax']);
 require __DIR__.'/../src/conexion.php';
@@ -19,7 +20,7 @@ try {
         if($accion==='salir'){session_destroy(); volver();}
         if($accion==='login'){
             $u=$repo->ejecutar('SELECT * FROM cuentas WHERE usuario=?',[campo($_POST['usuario']??null)])->fetch();
-            exigir($u && is_string($_POST['clave']??null) && password_verify($_POST['clave'],$u['clave']),'Usuario o clave incorrectos.',403);
+            exigir($u && is_string($_POST['clave']??null) && password_verify($_POST['clave'],$u['clave']),'El usuario o la contraseña son incorrectos.',403);
             session_regenerate_id(true);
             $_SESSION=['id'=>$u['id'],'usuario'=>$u['usuario'],'csrf'=>bin2hex(random_bytes(24))];
             volver();
@@ -30,6 +31,10 @@ try {
         $servicio=new ServicioCaso($repo,$actor);
         if($post){
             $id=$servicio->operar($_POST);
+            $_SESSION['aviso']=match($accion){
+                'crear'=>'Se registró el lote.', 'muestra'=>'Se guardó la muestra.',
+                'resolver'=>'Se registró la decisión de la ronda.', default=>'Se abrió una nueva ronda de inspección.'
+            };
             volver('index.php?id='.$id);
         }
         $permisos=$repo->ejecutar('SELECT a.*,p.nombre FROM permisos a JOIN plantas p ON p.id=a.planta WHERE cuenta=?',[$actor])->fetchAll();
@@ -39,12 +44,14 @@ try {
             if(isset($_GET['csv'])){(new ReporteCsv)->render($filas); exit;}
         } else {
             exigir(!isset($_GET['csv']),'Solo para auditoría.',403);
-            $lotes=$repo->ejecutar('SELECT DISTINCT l.*,p.nombre FROM lotes l JOIN plantas p ON p.id=l.planta
+            $lotes=$repo->ejecutar('SELECT DISTINCT l.*,l.estado+0 AS indice_estado,p.nombre,
+                (SELECT COUNT(*) FROM muestras m WHERE m.lote=l.id AND m.ronda=l.vigente) AS cantidad FROM lotes l JOIN plantas p ON p.id=l.planta
                 JOIN permisos a ON a.planta=p.id WHERE a.cuenta=? ORDER BY l.id',[$actor])->fetchAll();
+            foreach($lotes as $i=>$fila) $lotes[$i]=normalizarLote($fila);
             if(isset($_GET['id'])){
                 $id=entero($_GET['id']);
                 $l=array_column($lotes,null,'id')[$id]??null;
-                exigir((bool)$l,'Lote fuera de tu planta.',403);
+                exigir((bool)$l,'Este lote pertenece a otra planta.',403);
                 $roles=array_column(array_filter($permisos,fn($a)=>$a['planta']==$l['planta']),'rol');
                 $rondas=$repo->ejecutar('SELECT * FROM rondas WHERE lote=? ORDER BY numero DESC',[$id])->fetchAll();
                 $muestras=$repo->ejecutar('SELECT * FROM muestras WHERE lote=? ORDER BY ronda,posicion',[$id])->fetchAll();

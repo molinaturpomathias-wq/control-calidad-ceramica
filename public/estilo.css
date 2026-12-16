@@ -1,1 +1,78 @@
-*{box-sizing:border-box}body{margin:0;background:#f6f3ee;color:#183c39;font:16px/1.5 system-ui}header,form{display:flex;align-items:center;flex-wrap:wrap;gap:14px}header{background:#163c38;color:white;padding:18px 6%;justify-content:space-between}strong,small{letter-spacing:.14em;font-weight:750}small,a{color:#a03f25}main{max-width:960px;margin:6vh auto;padding:0 5% 60px}h1,h2{line-height:1.2}h1{font: bold clamp(30px,5vw,46px) Georgia;margin:12px 0 22px}section{margin:22px 0;background:white;border:1px solid #dedbd3;padding:24px;border-radius:16px;overflow:auto}form{align-items:end}label{font-weight:600;font-size:14px;flex:1}input,select,button{display:block;padding:11px;border-radius:8px;font:inherit;border:1px solid #bbc8c4;background:white}input,select{width:100%;min-width:118px;margin-top:6px}button{background:#a34024;color:white;border:none;font-size:15px;cursor:pointer}button:hover{background:#762f19}header form{align-items:center}header button{background:#305550}table{width:100%;border-collapse:collapse;margin-top:22px;text-align:left}th,td{padding:10px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}th{background:#edf4f0}p{overflow-wrap:anywhere}@media(max-width:600px){label{flex-basis:100%}section{padding:14px}td,th{padding:5px;font-size:13px}}
+:root{--ink:#162d40;--mute:#506678;--line:#dce5eb;--teal:#006d68;--navy:#112e41}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f9;color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:white}
+.barra,main{width:min(1100px,91%);margin:auto}
+.barra,.marca,.linea,.planta,.dato,h2,a,button,.avance,form,.estado,.logo{display:flex;align-items:center;gap:10px}
+.barra{min-height:74px;gap:20px}
+a{color:var(--teal);font-weight:600;text-decoration:none;width:fit-content}
+a:hover{text-decoration:underline}
+.marca{font-size:24px;color:white;letter-spacing:-.6px;font-weight:700}
+.marca:hover{text-decoration:none}
+.logo{display:grid;grid-template-columns:12px 12px;gap:3px;transform:rotate(45deg);margin:0 8px 0 5px}
+i{height:12px;background:#71dbce;border-radius:3px}
+i:nth-child(2){background:#ffbc88}i:nth-child(3){background:#36a49e}
+.sub{border-left:1px solid #547080;padding-left:20px;color:#e0edf3}
+.cuenta{margin-left:auto;line-height:1.4;text-align:right;font-size:14px}
+small{display:block;color:var(--mute);font-size:13px}
+.cuenta small{color:#c2d8e3}
+header button{color:white;background:transparent;border:1px solid #587381;min-height:36px;font-size:14px}
+header button:hover{background:#28485e}
+main{padding:36px 0 60px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.2;letter-spacing:-1px}
+h2{font-size:19px;letter-spacing:-.35px;line-height:1.3}
+h2 svg{color:var(--teal)}
+.linea{justify-content:space-between;flex-wrap:wrap}
+.detalle{margin-top:19px}
+.planta{color:var(--mute);font-weight:600}
+p{color:var(--mute);margin-top:10px;overflow-wrap:anywhere}
+.resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
+section,.dato{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 4px #18344c05}
+.dato{gap:16px;padding:20px 22px;color:var(--mute);font-weight:500;font-size:14px}
+.dato strong{display:block;font-size:28px;line-height:1.2;color:var(--ink);margin-top:3px}
+.simbolo{display:grid;place-items:center;width:46px;height:46px;border-radius:13px}
+.simbolo svg{width:24px;height:24px}
+.azul{background:#e7effc;color:#295eaa}.ambar{background:#fff2cf;color:#885200}.verde,.aviso{background:#def6ed;color:#08654d}.rojo{background:#fee9e9;color:#a4333d}
+.estado{font-size:13px;font-weight:600;gap:7px;width:fit-content;border-radius:30px;padding:5px 11px;white-space:nowrap}
+.estado:before{content:"";background:currentColor;width:7px;height:7px;border-radius:50%}
+section{margin-top:22px;padding:24px}
+.aviso{padding:12px 16px;border-radius:10px;margin-top:18px}
+.tabla{overflow:auto;margin-top:20px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+th,td{padding:16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{background:#f4f7fa;color:var(--mute);font-size:13px;font-weight:600;padding-block:12px;border-top:1px solid var(--line)}
+.listado{padding:22px 0 0;overflow:hidden}
+.listado h2,.listado p{padding-inline:24px}.listado p{padding-bottom:20px}
+.lotes th,.lotes td{padding-inline:24px;white-space:nowrap}
+.lotes td{padding-block:21px}
+.lotes tr:last-child td{border:0}
+.lotes td:last-child a{margin-left:auto;font-size:14px}
+.lotes tbody tr:hover{background:#f7fbfb}
+.lotes b{font-size:17px}
+meter{width:64px;height:13px;accent-color:var(--teal)}
+meter::-webkit-meter-bar{background:#e1eaed;border:none}
+meter::-webkit-meter-optimum-value{background:#078981;border-radius:8px}
+form{flex-wrap:wrap;gap:18px;align-items:flex-end}
+h2+form,.acceso form{margin-top:20px}
+form h2{flex-basis:100%}
+label,.ayuda{flex:1;min-width:145px;font-size:14px;font-weight:600}
+input,button,select,.boton{font:inherit;min-height:44px;border-radius:8px;padding:9px 13px;border:1px solid #bdcdd8;background:white;color:var(--ink)}
+input,select{display:block;width:100%;margin-top:7px;font-size:15px;font-weight:400}
+main button,.boton{background:var(--teal);color:white;border-color:transparent;font-weight:600;justify-content:center;padding-inline:20px}
+button{cursor:pointer}
+main button:hover,.boton:hover{background:#005550}
+.sec{background:#eff9f8;color:var(--teal);border-color:#b3d7d4}.sec:hover{background:#dcf3ef}
+:focus-visible{outline:3px solid #3396de;outline-offset:3px}
+.acceso{max-width:440px;margin:7vh auto;padding:34px}
+.acceso form{display:grid;grid-template-columns:1fr}
+.acceso a{margin-top:22px}
+@media(max-width:960px){.resumen{grid-template-columns:repeat(2,1fr)}.lotes th,.lotes td{padding-inline:12px}}
+@media(max-width:760px){
+.sub{display:none}.barra{gap:12px;min-height:68px}.marca{font-size:20px}.logo{transform:scale(.8) rotate(45deg);margin:0 2px}.cuenta{font-size:12px}.cuenta small{font-size:11px}header button{font-size:13px;padding:6px 9px;gap:5px}
+main{padding-top:24px}.resumen{gap:10px;margin:18px 0}.dato{padding:12px;gap:9px;font-size:13px}.dato strong{font-size:22px}.simbolo{width:32px;height:32px;border-radius:9px}.simbolo svg{width:19px;height:19px}
+section,.acceso{padding:18px}.planta{font-size:14px}.listado{padding-top:18px}.listado h2{padding-inline:18px}
+.lotes,.lotes tbody{display:block}.lotes thead{display:none}.lotes tr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:14px 18px;gap:12px;border-top:1px solid var(--line)}
+.lotes td{display:block;border:none;padding:0;white-space:normal}.lotes td:nth-child(even){text-align:right}.lotes td:before{content:attr(data-label);display:block;color:var(--mute);font-size:12px}.avance{justify-content:end}.lotes td:last-child a{gap:4px}
+main label,main button,.ayuda{flex-basis:100%}input,select{font-size:16px}th,td{padding:10px 7px;font-size:13px}h2{font-size:17px}
+}

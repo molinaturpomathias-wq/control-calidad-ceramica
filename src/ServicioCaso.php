@@ -1,4 +1,10 @@
 <?php
+// El primer valor del ENUM de lotes es En revisión. Algunas importaciones
+// desde la consola de Windows alteran la tilde en el texto de ese valor.
+function normalizarLote(array $fila): array {
+    if((int)$fila['indice_estado']===1) $fila['estado']='En revisión';
+    return $fila;
+}
 class Rechazo extends RuntimeException {}
 function exigir(bool $ok,string $mensaje,int $estado=400): void {
     if (!$ok) throw new Rechazo($mensaje,$estado);
@@ -28,11 +34,11 @@ class RepositorioPDO implements RepositorioCaso {
         return $s;
     }
     function buscar(int $id,bool $bloquear=false): array {
-        $fila=$this->ejecutar('SELECT l.*,r.inferior,r.superior,r.decision FROM lotes l
+        $fila=$this->ejecutar('SELECT l.*,l.estado+0 AS indice_estado,r.inferior,r.superior,r.decision FROM lotes l
             JOIN rondas r ON r.lote=l.id AND r.numero=l.vigente WHERE l.id=?'.
             ($bloquear?' FOR UPDATE':''),[$id])->fetch();
         exigir((bool)$fila,'Lote no disponible.',403);
-        return $fila;
+        return normalizarLote($fila);
     }
     function iniciar(): void {$this->db->beginTransaction();}
     function confirmar(): void {$this->db->commit();}
@@ -50,7 +56,7 @@ class ServicioCaso {
             $p=entero($datos['planta']??null);
             $this->autorizar('Inspector',$p);
             $codigo=strtoupper(campo($datos['codigo']??null));
-            exigir((bool)preg_match('/^[A-Z0-9-]{1,30}$/D',$codigo),'Código inválido.');
+            exigir((bool)preg_match('/^[A-Z0-9-]{1,30}$/D',$codigo),'Usa solo letras de la A a la Z, números y guiones.');
             $r=$this->repo;
             $r->iniciar();
             try {
@@ -64,7 +70,7 @@ class ServicioCaso {
                 return $id;
             } catch(Throwable $e){
                 $r->revertir();
-                if($e instanceof PDOException && ($e->errorInfo[1]??0)===1062) throw new Rechazo('Código duplicado.',409);
+                if($e instanceof PDOException && ($e->errorInfo[1]??0)===1062) throw new Rechazo('Ya existe un lote con ese código. Escribe uno diferente.',409);
                 throw $e;
             }
         }
@@ -79,17 +85,17 @@ class ServicioCaso {
         try {
             $l=$r->buscar($id,true);
             $this->autorizar($rol,$l['planta'],true);
-            exigir($l['vigente']==$n,'La ronda ya cambió.',409);
+            exigir($l['vigente']==$n,'Se abrió otra ronda. Vuelve al detalle del lote.',409);
             if ($accion==='reinspeccion') {
                 exigir($l['estado']==='Retenido' && $l['decision']==='Retenido','Solo se reinspecciona un lote retenido.',409);
                 $motivo=campo($datos['motivo']??null);
                 $n++;
                 $r->ejecutar('INSERT INTO rondas(lote,numero,especificacion,objetivo,inferior,superior,motivo)
                     SELECT ?,?,id,objetivo,inferior,superior,? FROM especificaciones ORDER BY id DESC LIMIT 1',[$id,$n,$motivo]);
-                $r->ejecutar("UPDATE lotes SET vigente=?,estado='En revisión' WHERE id=?",[$n,$id]);
+                $r->ejecutar("UPDATE lotes SET vigente=?,estado=DEFAULT WHERE id=?",[$n,$id]);
                 $this->movimiento($id,$n,'Reinspección');
             } else {
-                exigir($l['estado']==='En revisión' && $l['decision']===null,'Ronda cerrada.',409);
+                exigir($l['estado']==='En revisión' && $l['decision']===null,'Esta ronda ya está cerrada.',409);
                 if ($accion==='resolver') {
                     $this->resolverRonda($l,$n);
                 } else {
@@ -97,7 +103,7 @@ class ServicioCaso {
                     exigir($pos<=3,'La posición debe ser 1, 2 o 3.');
                     $peso=entero($datos['peso']??null);
                     $obs=campo($datos['observacion']??'',false);
-                    exigir(!$r->ejecutar('SELECT 1 FROM muestras WHERE lote=? AND ronda=? AND posicion=?',[$id,$n,$pos])->fetchColumn(),'Posición ya registrada.',409);
+                    exigir(!$r->ejecutar('SELECT 1 FROM muestras WHERE lote=? AND ronda=? AND posicion=?',[$id,$n,$pos])->fetchColumn(),'Ya hay una muestra en esa posición. Elige otra disponible.',409);
                     $r->ejecutar('INSERT INTO muestras(lote,ronda,posicion,peso,observacion,inspector) VALUES(?,?,?,?,?,?)',
                         [$id,$n,$pos,$peso,$obs,$this->actor]);
                 }
@@ -113,7 +119,7 @@ class ServicioCaso {
         $id=$l['id'];
         $r=$this->repo;
         $filas=$r->ejecutar('SELECT posicion,peso FROM muestras WHERE lote=? AND ronda=? ORDER BY posicion FOR UPDATE',[$id,$n])->fetchAll();
-        exigir(array_map('intval',array_column($filas,'posicion'))===[1,2,3],'Faltan muestras. Se necesitan las posiciones 1, 2 y 3.',409);
+        exigir(array_map('intval',array_column($filas,'posicion'))===[1,2,3],'Para resolver esta ronda, primero registra las tres muestras.',409);
         $estado='Liberado';
         foreach($filas as $m) {
             if ($m['peso']<$l['inferior'] || $m['peso']>$l['superior']) $estado='Retenido';

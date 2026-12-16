@@ -1,4 +1,5 @@
 USE ceramica07;
+SET NAMES utf8mb4;
 START TRANSACTION;
 INSERT INTO plantas VALUES (1,'Horno Norte'),(2,'Horno Sur');
 SET @clave='$2y$12$7SwYyZlu7QP2FdBGHhU/6OC6AUZ9gt/0bkNdqx2hE0LmUloCPoOEG';
