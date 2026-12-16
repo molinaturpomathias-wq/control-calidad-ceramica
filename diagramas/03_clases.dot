@@ -1,0 +1,17 @@
+digraph clases {
+graph[pad=.3,nodesep=.4,ranksep=.65];node[shape=record,fontname="DejaVu Sans",style=filled,color="#265c55",fillcolor="#edf6f3"];edge[fontname="DejaVu Sans",fontsize=11,color="#536c6a"]
+ctrl[label="{index.php · controlador|GET / POST · sesión}"]
+svc[label="{ServicioCaso|actor · repo|operar()\lautorizar()\lresolverRonda()\lresumen()\l}"]
+repo[label="{«interfaz» RepositorioCaso|buscar() · ejecutar()\liniciar() · confirmar() · revertir()\l}"]
+pdo[label="{RepositorioPDO|db · PDO}"]
+rep[label="{«abstracta» ReporteCaso|render(filas)}"]
+ctrl->svc;ctrl->rep;svc->repo;pdo->repo[style=dashed,arrowhead=empty];{ReporteCsv ReporteVista}->rep[arrowhead=empty]
+subgraph cluster_modelo {
+label="Entidades MySQL leídas como arreglos";fontname="DejaVu Sans";color="#99aaaa"
+node[fillcolor="#fff0e6"]
+cuenta[label="{Cuenta|id · usuario}"];perm[label="{Permiso|cuenta · planta · rol}"];planta[label="{Planta|id · nombre}"];lote[label="{Lote|id · código\lestado · vigente\l}"];ronda[label="{Ronda|lote · número\lespecificación · objetivo\linferior · superior\ldecisión · responsable\l}"];m[label="{Muestra|lote · ronda · posición\lpeso · observación\linspector\l}"];h[label="{Movimiento|actor · fecha · acción}"];esp[label="{Especificación|id · objetivo\linferior · superior\l}"]
+edge[dir=none,taillabel="1",headlabel="0..*",labeldistance=1.6]
+planta->perm;cuenta->perm;planta->lote;lote->ronda[headlabel="1..*"];esp->ronda;ronda->m[headlabel="0..3"];ronda->h;cuenta->h;
+}
+pdo->planta[style=dotted,label="consulta"]
+}

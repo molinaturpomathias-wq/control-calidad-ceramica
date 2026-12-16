@@ -1,0 +1,24 @@
+{"codigo":"L-05","estado":"En revisión","numero":"1","especificacion":"1","inferior":"495","superior":"505","decision":null,"muestras":"2","movimientos":"0"}
+{"codigo":"L-15","estado":"En revisión","numero":"1","especificacion":"1","inferior":"495","superior":"505","decision":null,"muestras":"2","movimientos":"0"}
+8.4.13 | 2026-12-15 11:00:00
+P01 OK | Liberado | 1/1=495,1/2=505,1/3=500 | ["Liberado"] | ["Liberado"]
+P02 OK | Retenido | 1/1=495,1/2=505,1/3=506 | ["Retenido"] | ["Retenido"]
+P03 OK | En revisión | 1/1=495,1/2=505 | [null] | []
+P04 OK | En revisión | 1/1=495,1/2=505 | [null] | []
+P05 OK | En revisión | 1/1=495,1/2=505,1/3=506 | ["Retenido",null] | ["Retenido","Reinspección"]
+P06 sur OK | En revisión | 1/1=495,1/2=505,1/3=500 | [null] | []
+P06 norte OK | Liberado | 1/1=495,1/2=505,1/3=500 | ["Liberado"] | ["Liberado"]
+P07 fallo OK | En revisión | 1/1=495,1/2=505,1/3=500 | [null] | []
+P07 reintento OK | Liberado | 1/1=495,1/2=505,1/3=500 | ["Liberado"] | ["Liberado"]
+Variación OK | Liberado | 1/1=495,1/2=505,1/3=506,2/1=495,2/2=505,2/3=506 | ["Retenido","Liberado"] | ["Retenido","Reinspección","Liberado"]
+RF05 OK | Norte 1 liberada y 1 retenida | Auditoría general 2 plantas
+muestra 400
+muestra 409
+muestra 303
+resolver 403
+resolver 403
+resolver 500
+resolver 303
+resolver 409
+crear 303
+Acceso, detalle, validación, permisos, fallo, reintento, CSV y alta OK

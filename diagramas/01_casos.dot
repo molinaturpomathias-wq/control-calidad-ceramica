@@ -1,0 +1,11 @@
+digraph casos {
+rankdir=LR;graph[pad=.3,nodesep=.35,ranksep=.85];node[fontname="DejaVu Sans",style=filled,color="#265c55",fillcolor="#edf6f3"];edge[fontname="DejaVu Sans",fontsize=11,color="#536c6a"]
+{rank=same;node[shape=box,fillcolor="#fce7d9"]; Inspector; Jefatura; Auditoría;}
+subgraph cluster_s {
+label="Arcilla · Control de lotes";fontname="DejaVu Sans";color="#999999";
+alta[label="Registrar lote"];a[label="CU01 · Consultar lote y rondas"];b[label="CU02 · Registrar muestra"];c[label="CU03 · Resolver ronda"];d[label="CU04 · Autorizar reinspección"];e[label="CU05 · Consultar resumen"];f[label="CU06 · Validar rol y planta"];g[label="CU07 · Exportar CSV"];
+{rank=same;alta;a;b;c;d;e}
+{alta b c d}->f[style=dashed,label="«include»"];e->g[dir=back,style=dashed,label="«extend»"];
+}
+Inspector->{alta a b}[dir=none];Jefatura->{a c d}[dir=none];Auditoría->e[dir=none];
+}

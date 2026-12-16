@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 950" width="1150" height="950" font-family="Arial,sans-serif" font-size="15" fill="#143e39"><rect width="100%" height="100%" fill="white"/><defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#285a53"/></marker></defs><text x="28" y="35" font-size="24" font-weight="bold">CU03 · Resolver la ronda vigente</text>
+<rect x="10" y="55" width="180" height="40" rx="9" fill="#16463f"/><text x="100" y="80" fill="white" text-anchor="middle">Cuenta</text><path d="M100 95V926" stroke="#9cbcb6" stroke-dasharray="5 5"/>
+<rect x="240" y="55" width="180" height="40" rx="9" fill="#16463f"/><text x="330" y="80" fill="white" text-anchor="middle">index.php</text><path d="M330 95V926" stroke="#9cbcb6" stroke-dasharray="5 5"/>
+<rect x="480" y="55" width="180" height="40" rx="9" fill="#16463f"/><text x="570" y="80" fill="white" text-anchor="middle">ServicioCaso</text><path d="M570 95V926" stroke="#9cbcb6" stroke-dasharray="5 5"/>
+<rect x="720" y="55" width="180" height="40" rx="9" fill="#16463f"/><text x="810" y="80" fill="white" text-anchor="middle">RepositorioPDO</text><path d="M810 95V926" stroke="#9cbcb6" stroke-dasharray="5 5"/>
+<rect x="960" y="55" width="180" height="40" rx="9" fill="#16463f"/><text x="1050" y="80" fill="white" text-anchor="middle">MySQL</text><path d="M1050 95V926" stroke="#9cbcb6" stroke-dasharray="5 5"/>
+<text text-anchor="middle" x="215.0" y="117">POST · lote y ronda</text><path d="M100 122H330" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="450.0" y="158">Sesión y datos validados</text><path d="M330 163H570" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="690.0" y="199">Buscar y autorizar</text><path d="M570 204H810" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="930.0" y="240">SELECT parametrizado</text><path d="M810 245H1050" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="810.0" y="281">Lote, planta y permiso</text><path d="M1050 286H570" stroke="#285a53" marker-end="url(#a)"/>
+<rect x="25" y="307" width="1100" height="32" rx="5" fill="#fbe9dc"/><text x="46" y="328" fill="#913f20">Sin permiso → 403 y fin. Con permiso, continuar.</text>
+<text text-anchor="middle" x="690.0" y="363">Iniciar operación</text><path d="M570 368H810" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="930.0" y="404">BEGIN</text><path d="M810 409H1050" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="930.0" y="445">SELECT FOR UPDATE</text><path d="M810 450H1050" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="810.0" y="486">Ronda, permisos y posiciones</text><path d="M1050 491H570" stroke="#285a53" marker-end="url(#a)"/>
+<rect x="25" y="512" width="1100" height="32" rx="5" fill="#fbe9dc"/><text x="46" y="533" fill="#913f20">Ronda cerrada, antigua o incompleta → ROLLBACK y 409. Con tres muestras, evaluar cada peso.</text>
+<text text-anchor="middle" x="690.0" y="568">Guardar resultado</text><path d="M570 573H810" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="930.0" y="609">UPDATE rondas</text><path d="M810 614H1050" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="930.0" y="650">UPDATE lotes</text><path d="M810 655H1050" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="930.0" y="691">INSERT movimientos</text><path d="M810 696H1050" stroke="#285a53" marker-end="url(#a)"/>
+<rect x="25" y="717" width="1100" height="32" rx="5" fill="#fbe9dc"/><text x="46" y="738" fill="#913f20">Si falla una escritura → ROLLBACK y 500. Si todo es correcto, confirmar.</text>
+<text text-anchor="middle" x="690.0" y="773">Confirmar</text><path d="M570 778H810" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="930.0" y="814">COMMIT</text><path d="M810 819H1050" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="570.0" y="855">Resultado confirmado</text><path d="M810 860H330" stroke="#285a53" marker-end="url(#a)"/>
+<text text-anchor="middle" x="215.0" y="896">303 → GET del lote</text><path d="M330 901H100" stroke="#285a53" marker-end="url(#a)"/>
+</svg>
